@@ -1,0 +1,25 @@
+.custom-footer {
+  background: #f1f3f6; /* light gray / pastel background */
+}
+
+.footer-link {
+  color: #333;
+  text-decoration: none;
+  display: block;
+  margin-bottom: 6px;
+  transition: color 0.3s ease;
+}
+
+.footer-link:hover {
+  color: #007bff; /* Bootstrap blue */
+}
+
+.footer-icon {
+  font-size: 1.3rem;
+  color: #333;
+  transition: color 0.3s ease;
+}
+
+.footer-icon:hover {
+  color: #007bff;
+}
