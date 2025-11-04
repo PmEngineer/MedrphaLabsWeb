@@ -1,0 +1,12 @@
+.lab-detail-header img {
+  transition: transform 0.3s ease;
+}
+
+.lab-detail-header img:hover {
+  transform: scale(1.05);
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  transition: all 0.3s ease;
+}

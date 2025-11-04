@@ -17,15 +17,33 @@ export default function UpdateDeleteFamilyMember({
     DateOfBirth: "",
     HeightCM: "",
     WeightKG: "",
-    BloodGroop: "",
+    BloodGroup: "",
     Address: "",
-    UploadPhoto: null,
+    Photo: null,
   });
 
+  const [relations, setRelations] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // 🟢 Pre-fill when member selected
+  // 🟢 Load relations from API
+  useEffect(() => {
+    const fetchRelations = async () => {
+      try {
+        const response = await fetch(
+          `${process.env.REACT_APP_API_URL}MasterAPI/GetAllRelations`
+        );
+        if (!response.ok) throw new Error("Failed to load relations");
+        const data = await response.json();
+        setRelations(data);
+      } catch (error) {
+        console.error("❌ Error fetching relations:", error);
+      }
+    };
+    fetchRelations();
+  }, []);
+
+  // 🟢 Pre-fill when a member is selected
   useEffect(() => {
     if (selectedMember) {
       setFormData({
@@ -40,14 +58,14 @@ export default function UpdateDeleteFamilyMember({
           : "",
         HeightCM: selectedMember.HeightCM || "",
         WeightKG: selectedMember.WeightKG || "",
-        BloodGroop: selectedMember.BloodGroop || "",
+        BloodGroup: selectedMember.BloodGroup || "",
         Address: selectedMember.Address || "",
-        UploadPhoto: null,
+        Photo: null,
       });
     }
   }, [selectedMember]);
 
-  // 🟡 Handle input text/number/select change
+  // 🟡 Handle normal input change
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -55,7 +73,7 @@ export default function UpdateDeleteFamilyMember({
 
   // 🟡 Handle file upload
   const handleFileChange = (e) => {
-    setFormData((prev) => ({ ...prev, UploadPhoto: e.target.files[0] }));
+    setFormData((prev) => ({ ...prev, Photo: e.target.files[0] }));
   };
 
   // 🟢 Handle Update
@@ -66,8 +84,8 @@ export default function UpdateDeleteFamilyMember({
 
     try {
       const payload = new FormData();
-      payload.append("id", formData.id);
-      payload.append("userId", userId);
+      payload.append("Id", formData.id);
+      payload.append("UserId", userId);
       payload.append("FirstName", formData.FirstName.trim());
       payload.append("LastName", formData.LastName.trim());
       payload.append("Age", formData.Age);
@@ -76,55 +94,36 @@ export default function UpdateDeleteFamilyMember({
       payload.append("DateOfBirth", formData.DateOfBirth);
       payload.append("HeightCM", formData.HeightCM);
       payload.append("WeightKG", formData.WeightKG);
-      payload.append("BloodGroop", formData.BloodGroop.trim());
+      payload.append("BloodGroup", formData.BloodGroup.trim());
       payload.append("Address", formData.Address.trim());
-      if (formData.UploadPhoto) {
-        payload.append("UploadPhoto", formData.UploadPhoto);
-      }
+      if (formData.Photo) payload.append("Photo", formData.Photo);
 
       console.log("🟢 Sending Update Payload:", Object.fromEntries(payload));
 
       const response = await fetch(
         `${process.env.REACT_APP_API_URL}Customer/FamilyMemberUpdate`,
         {
-          method: "POST", // ✅ backend expects POST
+          method: "POST",
           body: payload,
         }
       );
 
-      console.log("🟢 Update API Status:", response.status);
-
       const resultText = await response.text();
-      console.log("🟢 Update API Raw Response:", resultText);
+      console.log("🟢 Update Response:", resultText);
 
-      // 🟡 Try to parse JSON if possible
-      let result;
-      try {
-        result = JSON.parse(resultText);
-      } catch {
-        result = resultText;
-      }
-
-      // ✅ Success check (supports both string or JSON)
-      const isSuccess =
-        (typeof result === "string" &&
-          (result.toLowerCase().includes("success") ||
-            result.toLowerCase().includes("true"))) ||
-        (typeof result === "object" && result?.succeeded === true);
-
-      if (isSuccess) {
+      if (
+        resultText.toLowerCase().includes("success") ||
+        resultText.toLowerCase().includes("true")
+      ) {
         alert("✅ Family member updated successfully!");
-        if (onUpdateComplete) onUpdateComplete(); // refresh parent list
-        if (onClose) onClose(); // close modal
+        if (onUpdateComplete) onUpdateComplete();
+        if (onClose) onClose();
       } else {
-        const errMsg =
-          result?.messages?.[0] ||
-          "⚠️ Update request sent, but backend didn’t confirm success.";
-        setError(errMsg);
+        setError("⚠️ Update failed. Please check backend response.");
       }
     } catch (err) {
       console.error("❌ Update Error:", err);
-      setError("Failed to update member! Please check console for details.");
+      setError("Failed to update member! Check console.");
     } finally {
       setLoading(false);
     }
@@ -144,24 +143,21 @@ export default function UpdateDeleteFamilyMember({
       );
 
       const resultText = await response.text();
-      console.log("🟢 Delete API Response:", resultText);
+      console.log("🟢 Delete Response:", resultText);
 
-      if (!response.ok) throw new Error("Failed to delete member");
-
-      const isDeleted =
+      if (
         resultText.toLowerCase().includes("success") ||
-        resultText.toLowerCase().includes("true");
-
-      if (isDeleted) {
+        resultText.toLowerCase().includes("true")
+      ) {
         alert("🗑️ Member deleted successfully!");
         if (onDeleteComplete) onDeleteComplete();
         if (onClose) onClose();
       } else {
-        setError("⚠️ Delete request sent but backend didn’t confirm success.");
+        setError("⚠️ Delete failed. Please check backend response.");
       }
     } catch (err) {
       console.error("❌ Delete Error:", err);
-      setError("Failed to delete member! Please check console.");
+      setError("Failed to delete member! Check console.");
     } finally {
       setLoading(false);
     }
@@ -183,14 +179,13 @@ export default function UpdateDeleteFamilyMember({
         className="p-4 border rounded shadow-sm bg-light"
       >
         <div className="row">
-          {/* Text & Number Inputs */}
           {[
             { label: "First Name", name: "FirstName", type: "text" },
             { label: "Last Name", name: "LastName", type: "text" },
             { label: "Age", name: "Age", type: "number" },
             { label: "Height (cm)", name: "HeightCM", type: "number" },
             { label: "Weight (kg)", name: "WeightKG", type: "number" },
-            { label: "Blood Group", name: "BloodGroop", type: "text" },
+            { label: "Blood Group", name: "BloodGroup", type: "text" },
           ].map((field, i) => (
             <div key={i} className="col-md-6 mb-3">
               <label className="fw-semibold">{field.label}</label>
@@ -205,7 +200,6 @@ export default function UpdateDeleteFamilyMember({
             </div>
           ))}
 
-          {/* Gender */}
           <div className="col-md-6 mb-3">
             <label className="fw-semibold">Gender</label>
             <select
@@ -222,19 +216,28 @@ export default function UpdateDeleteFamilyMember({
             </select>
           </div>
 
-          {/* Relation Id */}
           <div className="col-md-6 mb-3">
-            <label className="fw-semibold">Relation Id</label>
-            <input
-              type="number"
+            <label className="fw-semibold">Relation</label>
+            <select
               name="RelationId"
               className="form-control"
               value={formData.RelationId}
               onChange={handleChange}
-            />
+              required
+            >
+              <option value="">Select Relation</option>
+              {relations.length > 0 ? (
+                relations.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.relationName}
+                  </option>
+                ))
+              ) : (
+                <option disabled>Loading relations...</option>
+              )}
+            </select>
           </div>
 
-          {/* Date of Birth */}
           <div className="col-md-6 mb-3">
             <label className="fw-semibold">Date of Birth</label>
             <input
@@ -246,7 +249,6 @@ export default function UpdateDeleteFamilyMember({
             />
           </div>
 
-          {/* Address */}
           <div className="col-md-12 mb-3">
             <label className="fw-semibold">Address</label>
             <textarea
@@ -258,12 +260,11 @@ export default function UpdateDeleteFamilyMember({
             ></textarea>
           </div>
 
-          {/* File Upload */}
           <div className="col-md-12 mb-3">
             <label className="fw-semibold">Upload Photo</label>
             <input
               type="file"
-              name="UploadPhoto"
+              name="Photo"
               className="form-control"
               accept="image/*"
               onChange={handleFileChange}
@@ -271,16 +272,10 @@ export default function UpdateDeleteFamilyMember({
           </div>
         </div>
 
-        {/* Buttons */}
         <div className="d-flex gap-2 mt-3">
-          <button
-            type="submit"
-            className="btn btn-primary w-50"
-            disabled={loading}
-          >
+          <button type="submit" className="btn btn-primary w-50" disabled={loading}>
             {loading ? "Updating..." : "Update"}
           </button>
-
           <button
             type="button"
             className="btn btn-danger w-50"

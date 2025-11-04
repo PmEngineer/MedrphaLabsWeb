@@ -79,7 +79,7 @@ function Navbar({ totalItems }) {
             </div>
           </form>
 
-          {/* Cart + Profile / Sign In */}
+          {/* Cart + Profile / Login */}
           <div className="d-flex align-items-center">
             {/* 🛒 Cart */}
             <div
@@ -95,7 +95,7 @@ function Navbar({ totalItems }) {
               )}
             </div>
 
-            {/* 👤 Profile / Sign In */}
+            {/* 👤 Profile / Login */}
             {user ? (
               <div className="dropdown">
                 <button
@@ -105,10 +105,7 @@ function Navbar({ totalItems }) {
                   data-bs-toggle="dropdown"
                   aria-expanded="false"
                 >
-                  <i className="bi bi-person-circle me-2"></i>
-                  {user.identifier.length > 10
-                    ? user.identifier.slice(0, 10) + "..."
-                    : user.identifier}
+                  <i className="bi bi-person-circle me-2"></i> Login
                 </button>
 
                 <ul
@@ -138,7 +135,7 @@ function Navbar({ totalItems }) {
                 onClick={() => navigate("/SignIn")}
                 className="btn rounded-3 fw-bold px-3 py-2 signin-btn"
               >
-                Sign In
+                Login
               </button>
             )}
 

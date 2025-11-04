@@ -16,15 +16,15 @@ export default function CreateFamilyMembers({ onSuccess }) {
     DateOfBirth: "",
     HeightCM: "",
     WeightKG: "",
-    BloodGroop: "",
+    BloodGroup: "", // ✅ Corrected spelling
     Address: "",
     UploadPhoto: null,
   });
 
-  const [relations, setRelations] = useState([]); // ✅ Relations list
+  const [relations, setRelations] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // 🔹 Fetch Relations from API
+  // 🔹 Fetch all relations from API
   useEffect(() => {
     const fetchRelations = async () => {
       try {
@@ -41,7 +41,7 @@ export default function CreateFamilyMembers({ onSuccess }) {
     fetchRelations();
   }, []);
 
-  // 🔹 Handle text inputs
+  // 🔹 Handle text/number inputs
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -52,34 +52,34 @@ export default function CreateFamilyMembers({ onSuccess }) {
     setFormData((prev) => ({ ...prev, UploadPhoto: e.target.files[0] }));
   };
 
-  // 🔹 Handle form submit
+  // 🔹 Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
     try {
       const payload = new FormData();
-      payload.append("id", formData.id);
-      payload.append("userId", userId);
+      payload.append("Id", formData.id);
+      payload.append("UserId", userId);
       payload.append("FirstName", formData.FirstName.trim());
       payload.append("LastName", formData.LastName.trim());
       payload.append("Age", formData.Age);
       payload.append("RelationId", formData.RelationId);
-      payload.append("Gender", formData.Gender.trim());
+      payload.append("Gender", formData.Gender);
       payload.append("DateOfBirth", formData.DateOfBirth);
       payload.append("HeightCM", formData.HeightCM);
       payload.append("WeightKG", formData.WeightKG);
-      payload.append("BloodGroop", formData.BloodGroop.trim());
+      payload.append("BloodGroup", formData.BloodGroup.trim()); // ✅ Correct key
       payload.append("Address", formData.Address.trim());
       if (formData.UploadPhoto) {
-        payload.append("UploadPhoto", formData.UploadPhoto);
+        payload.append("Photo", formData.UploadPhoto); // ✅ Changed key to match backend
       }
 
       const response = await fetch(
         `${process.env.REACT_APP_API_URL}Customer/FamilyMemberInsert`,
         {
           method: "POST",
-          body: payload,
+          body: payload, // ✅ FormData, not JSON
         }
       );
 
@@ -89,6 +89,7 @@ export default function CreateFamilyMembers({ onSuccess }) {
       console.log("✅ API Response:", result);
       alert("Family member created successfully!");
 
+      // 🔹 Reset form after success
       setFormData({
         id: 0,
         FirstName: "",
@@ -99,7 +100,7 @@ export default function CreateFamilyMembers({ onSuccess }) {
         DateOfBirth: "",
         HeightCM: "",
         WeightKG: "",
-        BloodGroop: "",
+        BloodGroup: "",
         Address: "",
         UploadPhoto: null,
       });
@@ -113,7 +114,7 @@ export default function CreateFamilyMembers({ onSuccess }) {
     }
   };
 
-  // 🔹 Form JSX
+  // 🔹 Form UI
   return (
     <div className="container mt-4 mb-5">
       <h5 className="text-success fw-bold mb-4">👨‍👩‍👧 Add Family Member</h5>
@@ -130,7 +131,7 @@ export default function CreateFamilyMembers({ onSuccess }) {
             { label: "Age", name: "Age", type: "number" },
             { label: "Height (cm)", name: "HeightCM", type: "number" },
             { label: "Weight (kg)", name: "WeightKG", type: "number" },
-            { label: "Blood Group", name: "BloodGroop", type: "text" },
+            { label: "Blood Group", name: "BloodGroup", type: "text" }, // ✅ Corrected
           ].map((field, i) => (
             <div key={i} className="col-md-6 mb-3">
               <label>{field.label}</label>
@@ -162,7 +163,7 @@ export default function CreateFamilyMembers({ onSuccess }) {
             </select>
           </div>
 
-          {/* ✅ Relation Dropdown */}
+          {/* Relation Dropdown */}
           <div className="col-md-6 mb-3">
             <label>Relation</label>
             <select
@@ -209,7 +210,7 @@ export default function CreateFamilyMembers({ onSuccess }) {
             ></textarea>
           </div>
 
-          {/* Photo */}
+          {/* Upload Photo */}
           <div className="col-md-12 mb-3">
             <label>Upload Photo</label>
             <input

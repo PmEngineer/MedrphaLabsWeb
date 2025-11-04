@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./component/Navbar";
-import LabPage from "./component/LabPage";
 import CarePlanPage from "./component/CarePlanPage";
 import AllCategories from "./component/AllCategories";
 import MedicinePage from "./component/Medicine";
@@ -13,6 +12,10 @@ import SignIn from "./component/SignIn";
 import Signup from "./component/Signup";
 import Crud from "./component/Crud";
 import Footer from "./component/Footer";
+import LabTest from "./component/LabTest/Page.js";
+import LabList from "./component/LabTest/LabList.js";
+import LabDetails from "./component/LabTest/Labdetail.js";
+import LocationPopup from "./component/LocationPopup.js";
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -46,6 +49,9 @@ export default function App() {
 
   return (
     <>
+      <div>
+        <LocationPopup />  {/* 👈 ye line add karo */}
+      </div>
       {/* 🔹 Navbar always visible */}
       <Navbar totalItems={totalItems} />
 
@@ -60,7 +66,9 @@ export default function App() {
             path="/AllCategories"
             element={<AllCategories cartQty={cartQty} setCartQty={setCartQty} />}
           />
-          <Route path="/lab" element={<LabPage />} />
+          <Route path="/lab" element={<LabList />} />
+          <Route path="/lab/:id" element={<LabDetails />} />
+          <Route path="/lab" element={<LabTest />} />
           <Route path="/care-plan" element={<CarePlanPage />} />
           <Route path="/Medicine" element={<MedicinePage />} />
           <Route path="/Beauty" element={<Beauty />} />
